@@ -4,22 +4,22 @@
 //  makePageForEpisodes(allEpisodes);
 //}
 
+const TVMAZE_API = "https://api.tvmaze.com/shows";
 const tvshowList = [];
 const episodeLists = [];
 
 async function requestTvshow() {
   //const tvshowUrl = "https://simulatehttpcode.vercel.app/statuscode?q=404";
-  const tvshowUrl = "https://api.tvmaze.com/shows";
+  const tvshowUrl = TVMAZE_API;
   const tvshowResponse = await fetch(tvshowUrl);
-  const tvshowJson = tvshowResponse.json();
-  //const tvshowJson = await tvshowResponse.json();
+  const tvshowJson = await tvshowResponse.json();
 
   return tvshowJson;
 }
 
 async function requestEpisode(tvshowId) {
   //const episodeUrl = "https://simulatehttpcode.vercel.app/statuscode?q=404";
-  const episodeUrl = `https://api.tvmaze.com/shows/${tvshowId}/episodes`;
+  const episodeUrl = `${TVMAZE_API}/${tvshowId}/episodes`;
   const episodeResponse = await fetch(episodeUrl);
   const episodeJson = await episodeResponse.json();
 
@@ -112,6 +112,7 @@ function makeArticleForTvshow(tvshow) {
 
   card.querySelector("article").id = tvshow.id;
   card.querySelector("h2").textContent = tvshow.name;
+  card.querySelector("h2").addEventListener("click", tvshowChangeHandler);
   card.querySelector("img").src = tvshow.image.medium;
   card.querySelector("img").alt = tvshow.name;
   card.querySelector("span").innerHTML = tvshow.summary;
@@ -141,7 +142,15 @@ function makeArticleForEpisode(episode) {
 }
 
 function tvshowChangeHandler(event) {
-  const tvshowId = event.target.value;
+  let tvshowId = 0;
+
+  if (event.target.tagName=="SELECT") {
+    tvshowId = event.target.value;
+  }
+  else {
+    tvshowId = event.target.parentElement.id;
+    document.getElementById("select-tvshow").value = tvshowId;
+  }
 
   if (!episodeLists[tvshowId]) {  // if new TV show is chosen, then fetch its episodes (and cache episodes and display cards)
     const promise = requestEpisode(tvshowId)

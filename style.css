@@ -97,6 +97,11 @@ section {
   padding: 5px 10px;
 }
 
+.card-tvshow h2:hover {
+  text-decoration: underline;
+  text-decoration-color: darkgray;
+}
+
 .card-tvshow span {
   display: inline-block;
   vertical-align: top;
